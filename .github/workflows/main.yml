@@ -3216,6 +3216,8 @@ jobs:
 
           # --- FinaSU: built-in; mode hook dipilih dari opsi Kconfig yang benar-benar ada di FinaSU ---
           ksu_has() { grep -RqE "^[[:space:]]*config[[:space:]]+$1([[:space:]]|\$)" KernelSU/kernel --include='Kconfig*'; }
+          # FinaSU: 'config KSU depends on KPROBES && EXT4_FS'; di 4.19 KPROBES depends on MODULES
+          scripts/config --file out/.config -e MODULES -e MODULE_UNLOAD -e KPROBES -e EXT4_FS
           scripts/config --file out/.config -e KSU -e KALLSYMS -e KALLSYMS_ALL -e SECCOMP
           # Mode hook FinaSU = "SUSFS Inline Hook" (satu pilihan Kconfig 'choice' dengan KSU_MANUAL_HOOK / KSU_TRACEPOINT_HOOK).
           # KSU_SUSFS dihidupkan di blok SUSFS_OPTS di bawah; hook ksu_handle_* sudah dipasang langkah 'Pasang hook inline SUSFS (Jack)'.
@@ -3508,7 +3510,7 @@ jobs:
 
           # Pastikan opsi benar-benar aktif (Kconfig membuang opsi yang tidak dikenal / dependensi tidak terpenuhi)
           MISSING=0
-          REQ="CONFIG_KSU CONFIG_KALLSYMS CONFIG_KALLSYMS_ALL CONFIG_SECURITY_SELINUX ${HOOK_OPT}"
+          REQ="CONFIG_MODULES CONFIG_KPROBES CONFIG_EXT4_FS CONFIG_KSU CONFIG_KALLSYMS CONFIG_KALLSYMS_ALL CONFIG_SECURITY_SELINUX ${HOOK_OPT}"
           if [ "$SUSFS_ENABLE" = "true" ]; then for o in $SUSFS_OPTS; do REQ="$REQ CONFIG_${o}"; done; fi
           if [ "$FGP_ENABLE" = "true" ]; then REQ="$REQ CONFIG_FGETPRIORITY"; fi
           if [ "$ENABLE_MEMCG_PSI" = "true" ]; then REQ="$REQ $MEMCG_REQ"; else REQ="$REQ CONFIG_ANDROID_SIMPLE_LMK"; fi
